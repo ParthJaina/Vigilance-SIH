@@ -290,7 +290,8 @@ def create_report():
     for name_l, url_l in links:
         add_bullet(None, name_l, url_l)
 
-    output_path = "/Users/sanjeev/Documents/SIH/VIGILANCE_SIH2026_Engineering_Journey_and_Implementation_Report.docx"
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    output_path = os.path.join(script_dir, "VIGILANCE_SIH2026_Engineering_Journey_and_Implementation_Report.docx")
     doc.save(output_path)
     print(f"✓ Successfully generated DOCX report at: {output_path}")
 

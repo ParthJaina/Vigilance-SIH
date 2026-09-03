@@ -38,7 +38,16 @@ const INITIAL_DETECTIONS = [
   { id: 105, defect_type: "D00", confidence: 0.79, severity: "medium", vehicle_id: "BUS-TN22-5501", road_name: "Old Mahabalipuram Road (OMR)", timestamp: new Date(Date.now() - 600000).toISOString() }
 ];
 
-const API_BASE = typeof window !== 'undefined' && window.location.hostname === 'localhost' ? 'http://localhost:8000' : '';
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL ||
+  (typeof window !== 'undefined' && window.location.hostname === 'localhost' ? 'http://localhost:8000' : '');
+
+const getWsUrl = (): string => {
+  if (process.env.NEXT_PUBLIC_WS_URL) return process.env.NEXT_PUBLIC_WS_URL;
+  if (API_BASE) return API_BASE.replace(/^http/, 'ws') + '/ws';
+  if (typeof window !== 'undefined' && window.location.hostname === 'localhost') return 'ws://localhost:8000/ws';
+  return '';
+};
 
 export default function DashboardPage() {
   const [stats, setStats] = useState({
@@ -90,8 +99,58 @@ export default function DashboardPage() {
   useEffect(() => {
     fetchData();
 
-    // Live Edge Perception Simulation Interval
+    // 1. Periodic database state sync every 8 seconds if API is configured
+    const pollInterval = setInterval(() => {
+      fetchData();
+    }, 8000);
+
+    // 2. Real-time WebSocket connection to backend
+    let ws: WebSocket | null = null;
+    let wsConnected = false;
+    const wsUrl = getWsUrl();
+
+    if (wsUrl) {
+      try {
+        ws = new WebSocket(wsUrl);
+        ws.onopen = () => {
+          wsConnected = true;
+          setIsLiveStream(true);
+        };
+        ws.onmessage = (event) => {
+          try {
+            const msg = JSON.parse(event.data);
+            if (msg.event === 'NEW_DETECTION' && msg.data) {
+              const d = msg.data;
+              setDetections(prev => [d, ...prev.slice(0, 14)]);
+              const isCrit = d.severity === 'critical';
+              const isPothole = d.defect_type === 'D40' || d.defect_type === 'Pothole';
+              setStats(prev => ({
+                ...prev,
+                total_detections: prev.total_detections + 1,
+                potholes: isPothole ? prev.potholes + 1 : prev.potholes,
+                cracks: !isPothole ? prev.cracks + 1 : prev.cracks,
+                critical_severity: isCrit ? prev.critical_severity + 1 : prev.critical_severity,
+              }));
+            } else if (msg.event === 'CLUSTER_UPDATED' && msg.data) {
+              setClusters(prev => prev.map(c => c.id === msg.data.id ? { ...c, ...msg.data } : c));
+            }
+          } catch (err) {}
+        };
+        ws.onclose = () => {
+          wsConnected = false;
+        };
+        ws.onerror = () => {
+          wsConnected = false;
+        };
+      } catch (err) {
+        wsConnected = false;
+      }
+    }
+
+    // 3. Fallback Edge Perception Simulation when disconnected from live WS
     const simInterval = setInterval(() => {
+      if (wsConnected) return; // Do not mock if live WS connection is active
+
       const vehicles = ["BUS-TN01-1042", "BUS-TN02-3891", "MUNICIPAL-TRUCK-07", "PATROL-VAN-12", "BUS-TN22-5501"];
       const defects = ["D40", "D20", "D10", "D00"];
       const roads = ["GST Road, Tambaram (NH-32)", "Anna Salai (Mount Road)", "Guindy Kathipara Junction", "SRM / Potheri Corridor", "OMR IT Express Highway"];
@@ -121,7 +180,11 @@ export default function DashboardPage() {
       }));
     }, 4000);
 
-    return () => clearInterval(simInterval);
+    return () => {
+      clearInterval(pollInterval);
+      clearInterval(simInterval);
+      if (ws) ws.close();
+    };
   }, []);
 
   const chartData = {
