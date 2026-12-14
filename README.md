@@ -20,15 +20,6 @@ By mounting sub-₹3,000 edge camera units on existing public transit fleets (bu
 
 ---
 
-## 🎬 20-Second Intro & Architecture Walkthrough
-
-[![VIGILANCE — 20s Intro & Explainer Video](images/vigilance_poster.jpg)](https://github.com/SanjeevAryanUni/Vigilance/raw/main/images/vigilance_demo.mp4)
-
-> **Watch walkthrough:** [`images/vigilance_demo.mp4`](https://github.com/SanjeevAryanUni/Vigilance/raw/main/images/vigilance_demo.mp4) (20s • `1920×1080` • `30 fps` • Live demo: [vigilance-sih.vercel.app](https://vigilance-sih.vercel.app))  
-> *Music: Sascha Ende, [ende.app](https://ende.app/en) (CC BY 4.0) • SFX: Kenney (CC0)*
-
----
-
 ## 🚀 Key Innovation & Architectural Pillars
 
 1. **Zero New Fleet Capex:** Reuses India's existing 63+ lakh km public transit network instead of deploying ₹50–80 Lakh dedicated LiDAR survey cars.
@@ -48,26 +39,13 @@ By mounting sub-₹3,000 edge camera units on existing public transit fleets (bu
 .
 ├── docker-compose.yml              # 🐳 Multi-Arch PostgreSQL + PostGIS + Redis Stack
 ├── requirements.txt                # 📦 Complete Python Dependencies
-├── requirements-dev.txt            # 🛠️ Development & Testing Dependencies
-├── start_demo.sh                   # ⚡ One-click Linux/macOS Prototype Launcher
-├── start_demo.bat                  # 🪟 One-click Windows Prototype Launcher
 ├── LICENSE                         # ⚖️ MIT License
 ├── README.md                       # 📖 Root Architecture Documentation
 ├── CONTRIBUTING.md                 # 🤝 Team Git Branching Strategy & Workflow
 ├── .gitignore
 │
-├── tests/                          # 🧪 Comprehensive Test Suite (37 Unit & Integration Tests)
-│   ├── conftest.py                 # Pytest Fixtures & In-Memory SQLite Mock
-│   ├── test_rpi.py                 # RPI Mathematical Formulation & Weight Bounds
-│   ├── test_deduplication.py       # 15m Spatial DBSCAN & Status Preservation
-│   ├── test_detection_api.py       # FastAPI REST Endpoints & Input Validation
-│   ├── test_poi_data.py            # Chennai GIS POIs & Road Hierarchy Mapping
-│   ├── test_detector.py            # Edge AI Perception Preprocessing & Simulation
-│   └── test_pipeline.py            # End-to-End Ingestion -> Deduplication -> RPI Pipeline
-│
 ├── vigilance-prototype/            # 🚀 End-to-End Working Prototype
-│   ├── start_demo.sh               # ⚡ Prototype Launcher (macOS/Linux)
-│   ├── start_demo.bat              # 🪟 Prototype Launcher (Windows)
+│   ├── start_demo.sh               # ⚡ One-click Cross-Platform Launcher
 │   ├── README.md
 │   │
 │   ├── edge/                       # 🧠 Edge AI Detection & Telemetry Engine
@@ -81,10 +59,7 @@ By mounting sub-₹3,000 edge camera units on existing public transit fleets (bu
 │   │
 │   ├── backend/                    # ⚙️ Core Backend & Spatial Intelligence
 │   │   ├── main.py                 # FastAPI REST API & WebSocket Server
-│   │   ├── models.py               # SQLAlchemy ORM Models (Detection, Cluster)
-│   │   ├── rpi_calculator.py       # Dynamic Repair Prioritization Index Engine
-│   │   ├── dbscan_dedup.py         # 15m Spatial Deduplication & Continuity
-│   │   ├── database.py             # Dual-Mode PostGIS / SQLite Connection & Auto-Migration
+│   │   ├── database.py             # Dual-Mode PostGIS / SQLite Spatial DBSCAN
 │   │   ├── poi_data.py             # Chennai Arterial Hierarchy & POI Proximity Engine
 │   │   ├── celery_app.py           # Celery Broker Configuration
 │   │   ├── tasks.py                # Asynchronous Deduplication Worker
@@ -106,16 +81,16 @@ By mounting sub-₹3,000 edge camera units on existing public transit fleets (bu
 │   ├── VIGILANCE_SIH2026_BEL_Refreshed.pptx   # ⭐ Master Canonical Deck (BEL / SIH26124)
 │   └── archive/                    # Historical iterations & draft backups
 │
-├── images/                         # 🖼️ High-Res Presentation & Demo Assets
-│   ├── vigilance_demo.mp4          # 20s Intro & Architecture Explainer Video
-│   ├── vigilance_poster.jpg        # Video Poster Frame (WebGIS Reveal)
+├── images/                         # 🖼️ High-Res Presentation Assets
 │   ├── bus_camera_setup.jpg        # Edge AI dashcam unit
 │   ├── gis_dashboard_heatmap.jpg   # WebGIS command center map
 │   ├── indian_road_potholes.jpg    # Road distress hazard
 │   └── road_before_after.jpg       # AI proof-of-work repair verification
 │
-└── docs/                           # 📚 Problem Statement & Pitch Guidelines
-    ├── PRESENTATION_SCRIPT.md      # 6-7 Minute Pitch Script & Judge Q&A Prep
+└── docs/                           # 📚 Documentation & Technical Reports
+    ├── VIGILANCE_SIH2026_Engineering_Journey_and_Implementation_Report.docx # Complete Engineering Report
+    ├── generate_team_report_docx.py   # Automated DOCX Report Generator
+    ├── PRESENTATION_SCRIPT.md          # 6-7 Minute Pitch Script & Judge Q&A Prep
     ├── SIH2026_Official_Problem_Statements.md
     └── SIH2026_Official_Guidelines.pdf
 ```
@@ -129,46 +104,65 @@ By mounting sub-₹3,000 edge camera units on existing public transit fleets (bu
 pip install -r requirements.txt
 ```
 
-### 2. Run Automated Verification Tests
+### 2. Run Automated Smoke Tests
 ```bash
-pytest tests/ -v
+cd vigilance-prototype/backend
+pytest test_api.py -v
+# Or run directly without pytest:
+python test_api.py
 ```
 
-### 3. Launch the Prototype (One-Click)
-* **On macOS / Linux:**
-  ```bash
-  ./start_demo.sh
-  ```
-* **On Windows:**
-  ```cmd
-  start_demo.bat
-  ```
+### 3. Launch the Prototype Locally (One-Click)
+```bash
+cd vigilance-prototype
+./start_demo.sh
+```
 
-* 🌐 **GIS Dashboard (Local):** `http://localhost:3000`
-* 🚀 **Production Deployment:** [vigilance-sih.vercel.app](https://vigilance-sih.vercel.app)
+* 🌐 **GIS Command Center:** `http://localhost:3000`
 * 📚 **Interactive REST API Docs:** `http://localhost:8000/docs`
-* 📐 **RPI Mathematical Methodology:** [`docs/RPI_METHODOLOGY.md`](docs/RPI_METHODOLOGY.md)
-* ⚡ **Edge AI Hardware Benchmarks:** [`vigilance-prototype/edge/BENCHMARKS.md`](vigilance-prototype/edge/BENCHMARKS.md)
+* 🔌 **Real-Time Telemetry WebSocket:** `ws://localhost:8000/ws`
 
 ---
 
-## 🏛️ Repository Topology & Canonical Source of Truth
+## ☁️ Production Deployment Guide
 
-* **Canonical Source Repository:** [`https://github.com/SanjeevAryanUni/Vigilance`](https://github.com/SanjeevAryanUni/Vigilance) (Active development, issues, CI workflows)
-* **Vercel Deployment Mirror:** [`https://github.com/SanjeevAryanUni/vigilance-sih`](https://github.com/SanjeevAryanUni/vigilance-sih) (Automated deployment sync to Vercel edge network)
+### Environment Variables Reference
+
+| Variable | Service | Description | Default / Example |
+| :--- | :--- | :--- | :--- |
+| `DATABASE_URL` | Backend | PostgreSQL + PostGIS connection string | `sqlite:///vigilance.db` (local fallback) |
+| `REDIS_URL` | Backend | Redis broker for Celery & caching | SQLite broker fallback |
+| `NEXT_PUBLIC_API_URL` | Dashboard | Public HTTP URL of FastAPI backend | `http://localhost:8000` |
+| `NEXT_PUBLIC_WS_URL` | Dashboard | Public WebSocket URL of FastAPI backend | `ws://localhost:8000/ws` |
+
+### 1. Deploy Backend (Render / Docker)
+The repository includes a ready-to-use [`render.yaml`](render.yaml) blueprint and container configuration:
+1. **Render.com One-Click Blueprint**: Link this GitHub repository on Render. It will automatically provision:
+   - Python 3.11 Web Service (`vigilance-backend`)
+   - Managed PostgreSQL database with PostGIS (`vigilance-postgres`)
+   - Managed Redis service (`vigilance-redis`)
+2. **Execute PostGIS Setup**: Run `backend/init_postgis.sql` on the PostgreSQL database once to ensure the spatial extension is active.
+
+### 2. Deploy WebGIS Frontend (Vercel)
+The Next.js 14 WebGIS dashboard is configured via [`vercel.json`](vercel.json):
+1. Import the repository into Vercel.
+2. Under **Project Settings > Environment Variables**, configure:
+   - `NEXT_PUBLIC_API_URL` = `https://<your-backend-render-app>.onrender.com`
+   - `NEXT_PUBLIC_WS_URL` = `wss://<your-backend-render-app>.onrender.com/ws`
+3. Trigger deployment. The dashboard connects to live telemetry and gracefully falls back to local data if the backend is temporarily paused.
+
 
 ---
 
 ## 👥 Team VIGILANCE — SRM Institute of Science and Technology
 
-| Name | Role | Department |
-| :--- | :--- | :--- |
-| **Sanjeev Aryan** | Team Leader & Full Stack Architecture | Computational Intelligence (CINTEL) |
-| **Parth Jaina** | Edge AI & Computer Vision | Computational Intelligence (CINTEL) |
-| **Dhiti Mahajan** | Data Science & Geospatial Analytics | Data Science & Business Systems (DSBS) |
-| **Shubh Garg** | Backend Architecture & IoT Streaming | Computational Intelligence (CINTEL) |
-| **Prakhar Sharma** | Frontend & WebGIS Engineering | Computing Technologies (C-TECH) |
-| **Navdeep Rathe** | Systems Integration & Testing | Computing Technologies (C-TECH) |
-| **Dr. Pavithra L** | Faculty Mentor | Computational Intelligence (CINTEL) |
-| **Dr. Kishore Anthuvan Sahayaraj** | Industry Mentor | Industry Advisory Board |
-
+| Name | Role | Department | Registration No. | Email |
+| :--- | :--- | :--- | :--- | :--- |
+| **Sanjeev Aryan** | Team Leader & Full Stack | CINTEL | RA2511047010030 | sa8129@srmist.edu.in |
+| **Parth Jaina** | Edge AI & Computer Vision | CINTEL | RA2511047010069 | pj2752@srmist.edu.in |
+| **Dhiti Mahajan** | Data Science & Geospatial Analytics | DSBS | RA2511056010060 | dm5223@srmist.edu.in |
+| **Shubh Garg** | Backend Architecture & IoT | CINTEL | RA2511047010023 | sg8735@srmist.edu.in |
+| **Prakhar Sharma** | Frontend & WebGIS Engineering | C-TECH | RA2511003010764 | ps1158@srmist.edu.in |
+| **Navdeep Rathe** | Systems Integration & Testing | C-TECH | RA2511003010177 | nr8188@srmist.edu.in |
+| **Dr. Pavithra L** | Faculty Mentor | CINTEL | — | pavithrl3@srmist.edu.in |
+| **Dr. Kishore Anthuvan Sahayaraj** | Industry Mentor | — | — | kishorea1@srmist.edu.in |

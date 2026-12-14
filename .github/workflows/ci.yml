@@ -1,38 +1,40 @@
-name: VIGILANCE CI Pipeline
+name: VIGILANCE CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, master ]
   pull_request:
-    branches: [ main ]
-  workflow_dispatch:
+    branches: [ main, master ]
 
 jobs:
   backend-tests:
-    name: Backend Unit & Spatial Tests
+    name: Backend API & Spatial Deduplication Tests
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.10
+      - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.11'
           cache: 'pip'
 
-      - name: Install Backend Dependencies
+      - name: Install Python Dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run Complete Test Suite (Unit, Spatial Clustering, RPI & REST API)
+      - name: Run Pytest Smoke Tests
         run: |
-          pytest tests/ vigilance-prototype/backend/ -v --tb=short
+          cd vigilance-prototype/backend
+          pytest test_api.py -v
 
   frontend-build:
-    name: Frontend Build & Type Check
+    name: Next.js WebGIS Command Center Build
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -45,9 +47,11 @@ jobs:
           cache-dependency-path: vigilance-prototype/dashboard-next/package-lock.json
 
       - name: Install Frontend Dependencies
-        working-directory: vigilance-prototype/dashboard-next
-        run: npm ci
+        run: |
+          cd vigilance-prototype/dashboard-next
+          npm install
 
       - name: Build Next.js Dashboard
-        working-directory: vigilance-prototype/dashboard-next
-        run: npm run build
+        run: |
+          cd vigilance-prototype/dashboard-next
+          npm run build

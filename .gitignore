@@ -1,8 +1,5 @@
 # Byte-compiled / optimized / DLL files
 __pycache__/
-.pytest_cache/
-.coverage
-htmlcov/
 *.py[cod]
 *$py.class
 
@@ -16,7 +13,6 @@ htmlcov/
 .env
 .env.local
 .venv/
-.venv-cuda/
 env/
 venv/
 ENV/
@@ -31,8 +27,6 @@ ENV/
 # Large Model Weights (Generated via export_onnx.py or train_road_damage.py)
 *.pt
 *.onnx
-!vigilance-prototype/dashboard-next/public/models/*.onnx
-!vigilance-prototype/edge/models/*.onnx
 
 # Node / Next.js Frontend
 node_modules/
@@ -53,24 +47,9 @@ pgdata/
 *.swp
 *.swo
 
-# Local brag video build workspace (final deliverables tracked in images/)
-brag-output/
-
 # Temporary files
 scratch/
 tmp/
 *.tmp
 extracted_ps_summary.txt
 sih2026_ps_raw.html
-
-# Datasets and Training Artifacts
-RDD2022/
-training/data/images/
-training/data/labels/
-training/data/**/*.cache
-*.cache
-training/runs/
-training/.config/
-
-# Binaries
-bin/
